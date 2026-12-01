@@ -4,6 +4,7 @@ import '@fontsource-variable/geist/wght.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/home.css';
+import './styles/pricing.css';
 import './styles/hero.css';
 import './styles/production.css';
 import './styles/dialog.css';

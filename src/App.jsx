@@ -6,10 +6,11 @@ import Enquiry from './components/Enquiry.jsx';
 import EventExplorer from './components/EventExplorer.jsx';
 import Hero from './components/Hero.jsx';
 import Capabilities from './components/Capabilities.jsx';
+import Pricing from './components/Pricing.jsx';
 import { useTheme } from './useTheme.js';
 import { useScrollReveal } from './useScrollReveal.js';
 
-const links = [['services', 'Services'], ['events', 'Events'], ['gospel', 'Gospel Media'], ['studio', 'Studio'], ['contact', 'Contact']];
+const links = [['services', 'Services'], ['events', 'Events'], ['pricing', 'Pricing'], ['gospel', 'Gospel Media'], ['studio', 'Studio'], ['contact', 'Contact']];
 
 
 function Brand() {
@@ -26,7 +27,7 @@ function Header({ onBook, theme, toggleTheme }) {
   const drawer = useRef(null);
 
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 901px)');
+    const desktop = window.matchMedia('(min-width: 1051px)');
     function closeOnDesktop() {
       if (desktop.matches) drawer.current?.close();
     }
@@ -194,7 +195,7 @@ export default function App() {
   useScrollReveal();
   const [enquiry, setEnquiry] = useState(null);
   const [poster, setPoster] = useState(null);
-  const openEnquiry = (type = '', selected = []) => setEnquiry({ type, services: selected });
+  const openEnquiry = (type = '', selected = [], pricingOption = '') => setEnquiry({ type, services: selected, pricingOption });
 
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
@@ -214,6 +215,7 @@ export default function App() {
           <EventExplorer onBook={openEnquiry} />
         </div>
       </section>
+      <Pricing onBook={openEnquiry} />
       <GospelMedia onBook={openEnquiry} />
       <Planning />
       <Studio onPoster={setPoster} />

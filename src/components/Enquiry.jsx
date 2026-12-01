@@ -14,13 +14,14 @@ export default function Enquiry({ initial, onClose }) {
 
   function submit(event) {
     event.preventDefault();
-    window.location.assign(makeQuoteUrl(new FormData(event.currentTarget), selected));
+    window.location.assign(makeQuoteUrl(new FormData(event.currentTarget), selected, initial.pricingOption));
   }
 
   return (
     <Dialog title={studio.quoteAction} onClose={onClose}>
       <form className="enquiry" onSubmit={submit}>
         <p className="form-intro">Send your event details to Suresh Live Medias on WhatsApp at <strong>{studio.phones[0].label}</strong>.</p>
+        {initial.pricingOption && <p className="pricing-selection">Enquiring about <strong>{initial.pricingOption}</strong></p>}
         <div className="form-grid">
           <label>Event type<select name="type" defaultValue={initial.type} required>
             <option value="">Select an event</option>

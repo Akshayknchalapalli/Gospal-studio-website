@@ -1,0 +1,23 @@
+.pricing { background: var(--surface-muted); }
+.pricing-group-title { margin: clamp(1.25rem, 2.5vw, 2.3rem) 0 .85rem; font-size: clamp(1.3rem, 2.2vw, 1.8rem); }
+.pricing-packages, .standalone-prices, .package-inclusions { padding: 0; margin: 0; list-style: none; }
+.pricing-packages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.75rem, 1.6vw, 1.5rem); }
+.price-package, .standalone-prices > li { min-width: 0; padding: clamp(1rem, 2.3vw, 2.15rem); background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.price-package { display: flex; flex-direction: column; align-items: flex-start; }
+.pricing h4 { margin: 0; font: 650 clamp(1.1rem, 1.7vw, 1.4rem)/1.25 var(--font-display); }
+.package-price { margin-block: .55rem .85rem; font-size: clamp(1.9rem, 3.5vw, 3.6rem); font-weight: 650; letter-spacing: -.045em; line-height: 1.12; font-variant-numeric: tabular-nums; }
+.package-price span { color: var(--text-muted); font-size: 1rem; letter-spacing: normal; }
+.package-inclusions { flex: 1; align-self: stretch; display: grid; align-content: start; gap: .35rem; padding-block: .8rem 1.2rem; border-top: 1px solid var(--border); }
+.package-inclusions li, .standalone-prices li > div { display: flex; align-items: baseline; gap: .55rem; }
+.package-inclusions svg, .standalone-prices svg { align-self: start; flex: none; margin-top: .22rem; color: var(--accent-text); }
+.standalone-prices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.75rem, 1.6vw, 1.5rem); }
+.standalone-prices > li { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; padding-block: .8rem; }
+.standalone-prices strong { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.pricing-note { margin-block: 1rem .7rem; color: var(--text-muted); max-width: var(--copy-measure); }
+.enquiry .pricing-selection { margin: 0; padding: .6rem .8rem; border-inline-start: 2px solid var(--accent-text); background: var(--surface-muted); }
+@media (max-width: 800px) {
+  .pricing-packages { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 660px) {
+  .standalone-prices { grid-template-columns: minmax(0, 1fr); }
+}

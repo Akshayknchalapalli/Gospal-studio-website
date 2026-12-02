@@ -5,7 +5,7 @@ import { onRequestGet } from '../functions/api/youtube-live.js';
 import { discoveryCron, feedKey, statusCron } from './feed.js';
 
 test('scheduled updates share one feed and reader requests never contact YouTube', async (t) => {
-  let snapshot;
+  const storage = new Map();
   let live = false;
   const calls = [];
   const channelId = 'UCabcdefghijklmnopqrstuv';
@@ -13,8 +13,8 @@ test('scheduled updates share one feed and reader requests never contact YouTube
     YOUTUBE_CHANNEL_ID: channelId,
     YOUTUBE_API_KEY: 'test-key',
     YOUTUBE_FEED: {
-      async get(key) { assert.equal(key, feedKey); return snapshot; },
-      async put(key, value) { assert.equal(key, feedKey); snapshot = JSON.parse(value); },
+      async get(key) { return storage.get(key); },
+      async put(key, value) { storage.set(key, JSON.parse(value)); },
     },
   };
   t.mock.method(globalThis, 'fetch', async (url) => {
@@ -29,7 +29,7 @@ test('scheduled updates share one feed and reader requests never contact YouTube
   });
   assert.equal((await onRequestGet({ env })).status, 503);
   const scheduledTime = Date.now() - 120_000;
-  await worker.scheduled({ cron: discoveryCron, scheduledTime }, env);
+  await worker.scheduled({ cron: statusCron, scheduledTime }, env);
   const upcoming = await (await onRequestGet({ env })).json();
   assert.equal(upcoming.events[0].state, 'upcoming');
   assert.equal(upcoming.roster, undefined);
@@ -39,7 +39,7 @@ test('scheduled updates share one feed and reader requests never contact YouTube
   assert.equal((await (await onRequestGet({ env })).json()).events[0].state, 'live');
   assert.equal((await onRequestGet({ env })).status, 200);
   assert.equal(calls.length, 4);
-  snapshot.updatedAt -= 16 * 60_000;
+  storage.get(feedKey).updatedAt -= 16 * 60_000;
   assert.equal((await onRequestGet({ env })).status, 503);
 });
 
@@ -54,4 +54,23 @@ test('the site Worker serves the saved feed and delegates assets', async () => {
   assert.deepEqual(await feed.json(), { status: 'ok', channelId: 'test-channel', events: [] });
   const rejected = await site.fetch(new Request('https://test.example/api/youtube-live', { method: 'POST' }), env);
   assert.equal(rejected.status, 405);
+});
+
+test('a failed discovery does not spend the quota again on every startup tick', async (t) => {
+  const storage = new Map();
+  const env = {
+    YOUTUBE_CHANNEL_ID: 'UCabcdefghijklmnopqrstuv',
+    YOUTUBE_API_KEY: 'test-key',
+    YOUTUBE_FEED: {
+      async get(key) { return storage.get(key); },
+      async put(key, value) { storage.set(key, JSON.parse(value)); },
+    },
+  };
+  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 403 }));
+  const scheduledTime = Date.UTC(2026, 11, 2, 16, 2);
+  await assert.rejects(worker.scheduled({ cron: statusCron, scheduledTime }, env), /YouTube API status 403/);
+  await worker.scheduled({ cron: statusCron, scheduledTime: scheduledTime + 120_000 }, env);
+  assert.equal(fetch.mock.callCount(), 2);
+  await assert.rejects(worker.scheduled({ cron: discoveryCron, scheduledTime: Date.UTC(2026, 11, 2, 17) }, env));
+  assert.equal(fetch.mock.callCount(), 4);
 });

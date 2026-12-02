@@ -1,17 +1,11 @@
 import { useState } from 'react';
 import { Play, Radio } from 'lucide-react';
-import { films, youtubeChannel } from '../content.js';
 
 const dateFormat = new Intl.DateTimeFormat('en-IN', {
   dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Kolkata',
 });
-const dayFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'full', timeZone: 'Asia/Kolkata' });
-const discoveryEnabled = !youtubeChannel.broadcasts.length
-  || import.meta.env.MODE === 'cloudflare-worker'
+const discoveryEnabled = import.meta.env.MODE === 'cloudflare-worker'
   || import.meta.env.VITE_YOUTUBE_AUTO_DISCOVERY === 'true';
-const sample = films.find(({ event }) => event === 'gospel');
-const demoStart = new Date(Date.now() + 86400_000).toISOString();
-const demoVideo = { id: new URL(sample.url).searchParams.get('v'), title: sample.title };
 
 async function getFeed(query = '') {
   const response = await fetch(`/api/youtube-live${query}`);
@@ -24,16 +18,15 @@ const filters = [
 ];
 
 const stateLabels = { upcoming: 'Upcoming', live: 'Live now', replay: 'Replay' };
-const streamLabels = { ...stateLabels, pinned: 'Featured broadcast' };
-const playLabels = { upcoming: 'View scheduled stream', live: 'Watch live here', replay: 'Watch replay here', pinned: 'Open stream player' };
+const playLabels = { upcoming: 'View scheduled stream', live: 'Watch live here', replay: 'Watch replay here' };
 
-function StreamPlayer({ event, demo = false }) {
+function StreamPlayer({ event }) {
   const [loaded, setLoaded] = useState(false);
   const watchUrl = `https://www.youtube.com/watch?v=${event.id}`;
   const fallbackThumbnail = `https://i.ytimg.com/vi/${event.id}/hqdefault.jpg`;
   const [failedThumbnails, setFailedThumbnails] = useState([]);
   const thumbnail = [event.thumbnail, fallbackThumbnail].find((url) => url && !failedThumbnails.includes(url));
-  const label = demo ? 'Play sample recording' : playLabels[event.state];
+  const label = playLabels[event.state];
 
   return <article className="stream-card">
     <div className="stream-screen">
@@ -49,11 +42,8 @@ function StreamPlayer({ event, demo = false }) {
     </div>
     <div className="stream-detail">
       <div>
-        <p className={`stream-state stream-state-${event.state}`}>{demo ? `Demo · ${stateLabels[event.state]}` : streamLabels[event.state]}</p>
+        <p className={`stream-state stream-state-${event.state}`}>{stateLabels[event.state]}</p>
         <h3>{event.title}</h3>
-        {event.date && <p className="stream-time"><time dateTime={event.date}>
-          {dayFormat.format(new Date(event.date))}
-        </time></p>}
         {event.state === 'upcoming' && event.startsAt && <p className="stream-time">
           <time dateTime={event.startsAt}>{dateFormat.format(new Date(event.startsAt))}</time> IST
         </p>}
@@ -69,7 +59,6 @@ export default function WatchLive() {
   const [checkedLive, setCheckedLive] = useState(false);
   const [filter, setFilter] = useState(null);
   const [selected, setSelected] = useState(null);
-  const [demoState, setDemoState] = useState('upcoming');
 
   async function loadStreams({ checkStatus = false, reuseFeed = false } = {}) {
     if (pending || !discoveryEnabled) return;
@@ -102,14 +91,11 @@ export default function WatchLive() {
     else if (state === 'live' && feed.roster && !checkedLive) loadStreams({ checkStatus: true, reuseFeed: true });
   }
 
-  const fallback = discoveryEnabled && (!filter || pending || feed?.status === 'ok') ? [] : youtubeChannel.broadcasts;
-  const matching = feed?.events?.filter(({ state }) => state === filter) || [];
-  const events = [...matching, ...fallback];
+  const events = feed?.events?.filter(({ state }) => state === filter) || [];
   const selectedEvent = events.find(({ id }) => id === selected) || feed?.events?.find(({ id }) => id === selected);
   const event = selectedEvent || events[0];
-  const demo = !event && feed?.status === 'demo';
-  const channelId = feed?.channelId || youtubeChannel.id;
-  const channelUrl = channelId && `https://www.youtube.com/channel/${channelId}/streams`;
+  const channelId = feed?.channelId || import.meta.env.VITE_YOUTUBE_CHANNEL_ID;
+  const channelUrl = /^UC[\w-]{22}$/.test(channelId || '') && `https://www.youtube.com/channel/${channelId}/streams`;
   const emptyMessage = pending ? 'Checking broadcasts…' : feed?.status === 'ok'
     ? (filter === 'live' ? 'No streams are live right now' : 'No scheduled streams right now')
     : 'Broadcast listings are temporarily unavailable';
@@ -127,15 +113,9 @@ export default function WatchLive() {
       {event && <StreamPlayer key={event.id} event={event} />}
       {events.length > 1 && <ul className="stream-list" aria-label="Available broadcasts">
         {events.map((item) => <li key={item.id}><button type="button" aria-pressed={item.id === event?.id}
-          onClick={() => setSelected(item.id)}><small>{streamLabels[item.state]}</small>{item.title}</button></li>)}
+          onClick={() => setSelected(item.id)}><small>{stateLabels[item.state]}</small>{item.title}</button></li>)}
       </ul>}
-      {demo && <><p className="stream-note">Preview only. Switch between schedule states below. Playback uses a past broadcast.</p>
-        <div className="stream-demo-controls" role="group" aria-label="Preview broadcast state">
-          {Object.entries(stateLabels).map(([state, label]) => <button key={state} type="button" className="button button-outline"
-            aria-pressed={state === demoState} onClick={() => setDemoState(state)}>{label}</button>)}
-        </div>
-        <StreamPlayer key={demoState} event={{ ...demoVideo, state: demoState, startsAt: demoStart }} demo /></>}
-      {!event && !demo && (filter || !discoveryEnabled) && <div className="stream-empty" aria-live="polite">
+      {!event && (filter || !discoveryEnabled) && <div className="stream-empty" aria-live="polite">
         <h3>{emptyMessage}</h3>
         <a className="button button-outline" href={channelUrl || '#films'}> {channelUrl ? 'Check YouTube for updates' : 'Watch event films'}</a>
       </div>}

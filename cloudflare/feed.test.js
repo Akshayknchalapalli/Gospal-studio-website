@@ -27,7 +27,9 @@ test('scheduled updates share one feed and reader requests never contact YouTube
       liveStreamingDetails: { scheduledStartTime: '2026-12-03T10:00:00Z', ...(live && { actualStartTime: '2026-12-03T10:01:00Z' }) },
     }] });
   });
-  assert.equal((await onRequestGet({ env })).status, 503);
+  const empty = await onRequestGet({ env });
+  assert.equal(empty.status, 503);
+  assert.deepEqual(await empty.json(), { status: 'unavailable', channelId, events: [] });
   const scheduledTime = Date.now() - 120_000;
   await worker.scheduled({ cron: statusCron, scheduledTime }, env);
   const upcoming = await (await onRequestGet({ env })).json();
@@ -38,6 +40,10 @@ test('scheduled updates share one feed and reader requests never contact YouTube
   await worker.scheduled({ cron: statusCron, scheduledTime: scheduledTime + 120_000 }, env);
   assert.equal((await (await onRequestGet({ env })).json()).events[0].state, 'live');
   assert.equal((await onRequestGet({ env })).status, 200);
+  const changedChannel = 'UCzyxwvutsrqponmlkjihgfe';
+  const changed = await onRequestGet({ env: { ...env, YOUTUBE_CHANNEL_ID: changedChannel } });
+  assert.equal(changed.status, 503);
+  assert.deepEqual(await changed.json(), { status: 'unavailable', channelId: changedChannel, events: [] });
   assert.equal(calls.length, 4);
   storage.get(feedKey).updatedAt -= 16 * 60_000;
   assert.equal((await onRequestGet({ env })).status, 503);

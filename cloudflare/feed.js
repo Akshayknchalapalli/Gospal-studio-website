@@ -10,12 +10,16 @@ export function publicFeed(snapshot, now = Date.now()) {
 }
 
 export async function readFeedResponse(env) {
+  const channelId = env.YOUTUBE_CHANNEL_ID?.trim();
   let feed;
   try {
-    feed = publicFeed(await env.YOUTUBE_FEED.get(feedKey, 'json'));
+    const snapshot = await env.YOUTUBE_FEED.get(feedKey, 'json');
+    feed = publicFeed(channelId && snapshot?.channelId !== channelId ? null : snapshot);
   } catch {
     feed = publicFeed(null);
   }
+
+  if (!feed.channelId && /^UC[\w-]{22}$/.test(channelId || '')) feed.channelId = channelId;
 
   return Response.json(feed, {
     status: feed.status === 'ok' ? 200 : 503,

@@ -1,10 +1,6 @@
 # Watch Live setup
 
-## Pinned stream without an API key
-
-The preview uses a real YouTube event from the studio’s channel. Edit `youtubeChannel.broadcasts` in `src/content.js` to add or replace an event. Enter its public video ID, title and optional event date, then deploy. The page embeds YouTube directly. The date is shown as supplied, and the YouTube player determines playback availability.
-
-Pinned broadcasts work without a YouTube Data API key or a server request from the website. Set `VITE_YOUTUBE_AUTO_DISCOVERY=true` when you want automatic discovery in addition to pinned broadcasts. The channel’s YouTube Streams tab is always linked.
+Watch Live reads the configured channel from the server feed. Optionally set the public build variable `VITE_YOUTUBE_CHANNEL_ID` to show the channel link before visitors load the list. Set YouTube credentials only in the Worker or server environment.
 
 ## YouTube Studio
 
@@ -23,7 +19,7 @@ The automatic feed finds upcoming and active public, embeddable broadcasts. It u
 
 Once the feed finds events, it returns a signed list of those video IDs. The website uses it to batch status checks when a visitor first checks the live list. The roster response is cached for two minutes. Each cache miss uses one video-details unit and zero search calls. A completed stream can remain visible as a replay while the current set is tracked. Discovery does not search the full replay archive.
 
-Enable `VITE_YOUTUBE_AUTO_DISCOVERY=true` to enable discovery. The browser requests the feed only when a visitor selects Show scheduled streams or Show live streams. Switching views reuses the discovered list. The first live view can check those known IDs for their latest status. A successful empty API feed displays an empty schedule. The independently configured preview stream remains available if discovery is disabled or unavailable. Playback goes directly through YouTube.
+Enable `VITE_YOUTUBE_AUTO_DISCOVERY=true` to enable discovery. The browser requests the feed only when a visitor selects Show scheduled streams or Show live streams. Switching views reuses the discovered list. The first live view can check those known IDs for their latest status. A successful empty API feed displays an empty schedule. Playback goes directly through YouTube.
 
 ## Verification
 

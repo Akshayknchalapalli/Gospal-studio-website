@@ -11,9 +11,7 @@
   "triggers": {
     "crons": ["0 * * * *", "2-58/2 * * * *"]
   },
-  "vars": {
-    "YOUTUBE_CHANNEL_ID": "UCoM3KvOzQWfqU6PHXZtnH6A"
-  },
+  "keep_vars": true,
   // Wrangler provisions this namespace if the Worker has no corresponding binding.
   "kv_namespaces": [{ "binding": "YOUTUBE_FEED" }]
 }

@@ -2,14 +2,12 @@ name = "suresh-youtube-feed"
 main = "worker.js"
 compatibility_date = "2026-12-02"
 compatibility_flags = ["nodejs_compat"]
+keep_vars = true
 workers_dev = false
 preview_urls = false
 
 [triggers]
 crons = ["0 * * * *", "2-58/2 * * * *"]
-
-[vars]
-YOUTUBE_CHANNEL_ID = "UCoM3KvOzQWfqU6PHXZtnH6A"
 
 [[kv_namespaces]]
 binding = "YOUTUBE_FEED"

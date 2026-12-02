@@ -121,8 +121,6 @@ export default function WatchLive() {
       {discoveryEnabled && <div className="stream-filter-controls" role="group" aria-label="Browse broadcasts">
         {filters.map(({ state, label }) => <button key={state} type="button" className="button button-outline" disabled={pending}
           aria-pressed={filter === state} onClick={() => showStreams(state)}>{label}</button>)}
-        {feed && <button type="button" className="button button-outline" disabled={pending}
-          onClick={() => { setSelected(event?.id || null); loadStreams({ checkStatus: true }); }}>Refresh streams</button>}
       </div>}
       {event && <StreamPlayer key={event.id} event={event} />}
       {events.length > 1 && <ul className="stream-list" aria-label="Available broadcasts">

@@ -8,7 +8,10 @@ const settings = { channelId, featuredId: 'aaaaaaaaaaa', key: 'test-key' };
 function entry(id, state, status = {}) {
   return {
     id,
-    snippet: { channelId, title: id, liveBroadcastContent: state },
+    snippet: { channelId, title: id, liveBroadcastContent: state, thumbnails: {
+      medium: { url: 'https://i.ytimg.com/vi/aaaaaaaaaaa/mqdefault.jpg' },
+      maxres: { url: 'https://i.ytimg.com/vi/aaaaaaaaaaa/maxresdefault.jpg' },
+    } },
     status: { privacyStatus: 'public', embeddable: true, ...status },
     liveStreamingDetails: {
       scheduledStartTime: '2026-12-03T10:00:00Z',
@@ -37,6 +40,7 @@ test('discovery looks for both live and upcoming broadcasts and verifies public 
   });
   assert.deepEqual(filters.sort(), ['live', 'upcoming']);
   assert.deepEqual(events.map(({ state }) => state), ['live', 'upcoming']);
+  assert.equal(events[0].thumbnail, 'https://i.ytimg.com/vi/aaaaaaaaaaa/maxresdefault.jpg');
 });
 
 test('featured mode uses only video details and retains an ended stream as a replay', async () => {

@@ -96,11 +96,14 @@ function useYouTubeSchedule() {
 
 const stateLabels = { upcoming: 'Upcoming', live: 'Live now', replay: 'Replay' };
 const streamLabels = { ...stateLabels, pinned: 'Featured broadcast' };
-const playLabels = { upcoming: 'Open YouTube player', live: 'Watch live here', replay: 'Watch replay here', pinned: 'Open stream player' };
+const playLabels = { upcoming: 'View scheduled stream', live: 'Watch live here', replay: 'Watch replay here', pinned: 'Open stream player' };
 
 function StreamPlayer({ event, demo = false }) {
   const [loaded, setLoaded] = useState(false);
   const watchUrl = `https://www.youtube.com/watch?v=${event.id}`;
+  const fallbackThumbnail = `https://i.ytimg.com/vi/${event.id}/hqdefault.jpg`;
+  const [failedThumbnails, setFailedThumbnails] = useState([]);
+  const thumbnail = [event.thumbnail, fallbackThumbnail].find((url) => url && !failedThumbnails.includes(url));
   const label = demo ? 'Play sample recording' : playLabels[event.state];
 
   return <article className="stream-card">
@@ -110,7 +113,9 @@ function StreamPlayer({ event, demo = false }) {
         allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen
         referrerPolicy="strict-origin-when-cross-origin" />
       : <button type="button" className="stream-play" onClick={() => setLoaded(true)}>
-        <Play aria-hidden="true" size={26} />{label}
+        {thumbnail && <img className="stream-thumbnail" src={thumbnail} alt="" loading="lazy"
+          onError={() => setFailedThumbnails((previous) => [...previous, thumbnail])} />}
+        <span className="stream-play-label"><Play aria-hidden="true" size={24} />{label}</span>
       </button>}
     </div>
     <div className="stream-detail">
@@ -124,7 +129,7 @@ function StreamPlayer({ event, demo = false }) {
           <time dateTime={event.startsAt}>{dateFormat.format(new Date(event.startsAt))}</time> IST
         </p>}
       </div>
-      <a className="button button-outline" href={watchUrl} target="_blank" rel="noreferrer">Watch on YouTube</a>
+      <a className="button button-outline" href={watchUrl} target="_blank" rel="noreferrer">Open on YouTube</a>
     </div>
   </article>;
 }

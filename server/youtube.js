@@ -36,7 +36,12 @@ function toEvent(video, channelId) {
   else if (timing.scheduledStartTime && snippet.liveBroadcastContent === 'upcoming') state = 'upcoming';
   if (!state) return null;
 
-  return { id, title: snippet.title, state, startsAt: timing.actualStartTime || timing.scheduledStartTime || null };
+  const thumbnails = snippet.thumbnails;
+  const thumbnail = ['fhd', 'maxres', 'standard', 'high', 'medium']
+    .map((size) => thumbnails?.[size]?.url)
+    .find((url) => typeof url === 'string' && url.startsWith('https://i.ytimg.com/'));
+
+  return { id, title: snippet.title, state, startsAt: timing.actualStartTime || timing.scheduledStartTime || null, thumbnail };
 }
 
 const priority = { live: 0, upcoming: 1, replay: 2 };

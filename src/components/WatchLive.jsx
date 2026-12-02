@@ -6,7 +6,9 @@ const dateFormat = new Intl.DateTimeFormat('en-IN', {
   dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Kolkata',
 });
 const dayFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'full', timeZone: 'Asia/Kolkata' });
-const discoveryEnabled = !youtubeChannel.broadcasts.length || import.meta.env.VITE_YOUTUBE_AUTO_DISCOVERY === 'true';
+const discoveryEnabled = !youtubeChannel.broadcasts.length
+  || import.meta.env.MODE === 'cloudflare-worker'
+  || import.meta.env.VITE_YOUTUBE_AUTO_DISCOVERY === 'true';
 const sample = films.find(({ event }) => event === 'gospel');
 const demoStart = new Date(Date.now() + 86400_000).toISOString();
 const demoVideo = { id: new URL(sample.url).searchParams.get('v'), title: sample.title };

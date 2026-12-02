@@ -1,0 +1,19 @@
+name = "REPLACE_WITH_EXISTING_WORKER_NAME"
+main = "site-worker.js"
+compatibility_date = "2026-12-02"
+compatibility_flags = ["nodejs_compat"]
+
+[triggers]
+crons = ["0 * * * *", "2-58/2 * * * *"]
+
+[vars]
+YOUTUBE_CHANNEL_ID = "UCoM3KvOzQWfqU6PHXZtnH6A"
+
+[[kv_namespaces]]
+binding = "YOUTUBE_FEED"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[assets]
+directory = "../dist"
+binding = "ASSETS"
+run_worker_first = ["/api/youtube-live"]

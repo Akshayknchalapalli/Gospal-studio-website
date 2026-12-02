@@ -1,3 +1,5 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
 const videoIdPattern = /^[\w-]{11}$/;
 const channelIdPattern = /^UC[\w-]{22}$/;
 
@@ -39,21 +41,46 @@ function toEvent(video, channelId) {
 
 const priority = { live: 0, upcoming: 1, replay: 2 };
 
-export async function getYouTubeEvents({ channelId, featuredId, key }, mode, fetcher = fetch) {
-  let ids;
-  if (mode === 'featured') {
-    ids = featuredId ? [featuredId] : [];
-  } else {
-    const results = await Promise.all(['live', 'upcoming'].map((eventType) =>
-      youtube('search', { part: 'snippet', channelId, type: 'video', eventType, videoEmbeddable: 'true', maxResults: '10' }, key, fetcher)));
-    ids = [...new Set(results.flat().map(({ id }) => id?.videoId).filter((id) => videoIdPattern.test(id || '')))];
-  }
-  if (!ids.length) return [];
+const rosterPeriod = 2 * 60 * 60 * 1000;
 
+function rosterSignature(payload, { key, channelId }) {
+  return createHmac('sha256', key).update(`youtube-roster:${channelId}:${payload}`).digest();
+}
+
+export function signRoster(ids, settings, now = Date.now()) {
+  if (!ids.length) return null;
+  const payload = Buffer.from(JSON.stringify({ window: Math.floor(now / rosterPeriod), ids })).toString('base64url');
+  return `${payload}.${rosterSignature(payload, settings).toString('base64url')}`;
+}
+
+export function readRoster(token, settings, now = Date.now()) {
+  if (typeof token !== 'string' || !/^[\w-]{1,512}\.[\w-]{43}$/.test(token)) return null;
+  const [payload, signature] = token.split('.');
+  const signed = Buffer.from(signature, 'base64url');
+  if (signed.toString('base64url') !== signature || !timingSafeEqual(signed, rosterSignature(payload, settings))) return null;
+
+  const { window, ids } = JSON.parse(Buffer.from(payload, 'base64url').toString());
+  const current = Math.floor(now / rosterPeriod);
+  return window === current || window === current - 1 ? ids : null;
+}
+
+export async function getBroadcastDetails(ids, { channelId, key }, fetcher = fetch) {
+  if (!ids.length) return [];
   const videos = await youtube('videos', { part: 'snippet,status,liveStreamingDetails', id: ids.join(',') }, key, fetcher);
   return videos.map((video) => toEvent(video, channelId))
-    .filter((event) => event && (mode === 'featured' || event.state !== 'replay'))
+    .filter(Boolean)
     .sort((a, b) => priority[a.state] - priority[b.state] || (a.state === 'live'
       ? (b.startsAt || '').localeCompare(a.startsAt || '')
       : (a.startsAt || '').localeCompare(b.startsAt || '')));
+}
+
+export async function getYouTubeEvents(settings, mode, fetcher = fetch) {
+  const { channelId, featuredId, key } = settings;
+  if (mode === 'featured') return getBroadcastDetails(featuredId ? [featuredId] : [], settings, fetcher);
+
+  const results = await Promise.all(['live', 'upcoming'].map((eventType) =>
+    youtube('search', { part: 'snippet', channelId, type: 'video', eventType, videoEmbeddable: 'true', maxResults: '10' }, key, fetcher)));
+  const ids = [...new Set(results.flat().map(({ id }) => id?.videoId).filter((id) => videoIdPattern.test(id || '')))].sort();
+  const events = await getBroadcastDetails(ids, settings, fetcher);
+  return events.filter(({ state }) => state !== 'replay');
 }

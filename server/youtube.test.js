@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getYouTubeEvents } from './youtube.js';
+import { getYouTubeEvents, readRoster, signRoster } from './youtube.js';
 
 const channelId = 'UCabcdefghijklmnopqrstuv';
 const settings = { channelId, featuredId: 'aaaaaaaaaaa', key: 'test-key' };
@@ -46,4 +46,13 @@ test('featured mode uses only video details and retains an ended stream as a rep
     return Response.json({ items: [entry(settings.featuredId, 'none')] });
   });
   assert.equal(events[0]?.state, 'replay');
+});
+
+test('status requests accept only a current signed set for the configured channel', () => {
+  const now = Date.UTC(2026, 11, 3, 10);
+  const roster = signRoster(['aaaaaaaaaaa', 'bbbbbbbbbbb'], settings, now);
+  assert.deepEqual(readRoster(roster, settings, now), ['aaaaaaaaaaa', 'bbbbbbbbbbb']);
+  assert.equal(readRoster('A' + roster.slice(1), settings, now), null);
+  assert.equal(readRoster(roster, { ...settings, channelId: 'other' }, now), null);
+  assert.equal(readRoster(roster, settings, now + 4 * 60 * 60 * 1000), null);
 });

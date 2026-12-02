@@ -19,7 +19,11 @@ Pinned broadcasts work without a YouTube Data API key or a server request from t
 - `YOUTUBE_API_KEY` — Enable YouTube Data API v3 in Google Cloud and create a key restricted to that API. Save it directly in Vercel, scoped to Preview and this branch for testing. Redeploy the preview after setting variables. The key stays on the server. No channel OAuth or stream key is required for public discovery.
 - `YOUTUBE_FEATURED_VIDEO_ID` — Optional 11-character video ID from the scheduled public watch URL. Set it before deploying for a time-sensitive broadcast. The function verifies the video belongs to the configured channel.
 
-The normal feed looks for upcoming and active public, embeddable videos. Discovery uses two cached YouTube searches with a 45-minute edge TTL. Cache fills can differ by region, so monitor the search quota before reducing that TTL. The configured featured video uses a separate 90-second cache and can remain as a replay. Playback goes directly through YouTube. New broadcasts can take time to appear in search.
+The automatic feed finds upcoming and active public, embeddable broadcasts. It uses two searches per discovery cache miss. A 45-minute cadence is about 64 searches per day for a single continuously active cache. Edge caches can fill separately across locations or deployments, so review actual Google Cloud usage before shortening the interval.
+
+Once the feed finds events, it returns a signed list of those video IDs. The website uses it to batch status checks every two minutes while the page is visible. Each cache miss uses one video-details unit and zero search calls. The same player stays open when a stream changes from upcoming to live. A completed stream can remain visible as a replay while the current set is tracked. Discovery does not search the full replay archive.
+
+Enable `VITE_YOUTUBE_AUTO_DISCOVERY=true` for an API-only schedule on the preview. A successful empty API feed displays an empty schedule. The independently configured preview stream remains available if discovery is disabled or unavailable. Playback goes directly through YouTube.
 
 ## Verification
 

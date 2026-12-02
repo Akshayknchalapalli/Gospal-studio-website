@@ -19,6 +19,7 @@ async function getFeed(query, signal) {
 function useYouTubeSchedule() {
   const [feed, setFeed] = useState(null);
   const [featured, setFeatured] = useState(null);
+  const [status, setStatus] = useState(null);
 
   useEffect(() => {
     if (!discoveryEnabled) return;
@@ -65,7 +66,32 @@ function useYouTubeSchedule() {
     };
   }, [hasFeatured]);
 
-  return { feed, featured };
+  const roster = feed?.roster;
+  useEffect(() => {
+    if (!roster) return;
+    const controller = new AbortController();
+
+    async function refresh() {
+      if (document.hidden) return;
+      try {
+        const current = await getFeed(`?roster=${roster}`, controller.signal);
+        if (!controller.signal.aborted && current.status === 'ok') setStatus({ roster, events: current.events });
+      } catch {
+        // The discovery response stays visible if a status check fails.
+      }
+    }
+
+    refresh();
+    const interval = window.setInterval(refresh, 120_000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      controller.abort();
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [roster]);
+
+  return { feed, featured, tracked: status && roster === status.roster ? status.events : feed?.events };
 }
 
 const stateLabels = { upcoming: 'Upcoming', live: 'Live now', replay: 'Replay' };
@@ -104,14 +130,14 @@ function StreamPlayer({ event, demo = false }) {
 }
 
 export default function WatchLive() {
-  const { feed, featured } = useYouTubeSchedule();
+  const { feed, featured, tracked } = useYouTubeSchedule();
   const [selected, setSelected] = useState(null);
   const [demoState, setDemoState] = useState('upcoming');
   const featuredEvent = featured?.events?.[0];
-  const discovered = feed?.events?.filter(({ id }) => id !== featuredEvent?.id) || [];
+  const discovered = tracked?.filter(({ id }) => id !== featuredEvent?.id) || [];
   const automatic = [featuredEvent, ...discovered].filter(Boolean);
-  const automaticIds = new Set(automatic.map(({ id }) => id));
-  const events = [...automatic, ...youtubeChannel.broadcasts.filter(({ id }) => !automaticIds.has(id))];
+  const fallback = feed?.status === 'ok' ? [] : youtubeChannel.broadcasts.filter(({ id }) => id !== featuredEvent?.id);
+  const events = [...automatic, ...fallback];
   const event = events.find(({ id }) => id === selected) || events.find(({ state }) => state === 'live') || events[0];
   const demo = !event && feed?.status === 'demo';
   const channelId = feed?.channelId || featured?.channelId || youtubeChannel.id;

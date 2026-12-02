@@ -7,10 +7,11 @@ import EventExplorer from './components/EventExplorer.jsx';
 import Hero from './components/Hero.jsx';
 import Capabilities from './components/Capabilities.jsx';
 import Pricing from './components/Pricing.jsx';
+import WatchLive from './components/WatchLive.jsx';
 import { useTheme } from './useTheme.js';
 import { useScrollReveal } from './useScrollReveal.js';
 
-const links = [['services', 'Services'], ['events', 'Events'], ['pricing', 'Pricing'], ['gospel', 'Gospel Media'], ['studio', 'Studio'], ['contact', 'Contact']];
+const links = [['services', 'Services'], ['events', 'Events'], ['watch-live', 'Watch Live'], ['pricing', 'Pricing'], ['gospel', 'Gospel Media'], ['studio', 'Studio'], ['contact', 'Contact']];
 
 
 function Brand() {
@@ -27,7 +28,7 @@ function Header({ onBook, theme, toggleTheme }) {
   const drawer = useRef(null);
 
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 1051px)');
+    const desktop = window.matchMedia('(min-width: 1171px)');
     function closeOnDesktop() {
       if (desktop.matches) drawer.current?.close();
     }
@@ -205,6 +206,7 @@ export default function App() {
       <Hero onBook={openEnquiry} />
       <Films />
       <Capabilities onBook={openEnquiry} />
+      <WatchLive />
       <section className="section events" id="events" aria-labelledby="events-title">
         <div className="container">
           <div className="events-intro" data-scroll-reveal>

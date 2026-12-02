@@ -59,7 +59,7 @@
   .planning-inner { grid-template-columns: 1fr; }
   .planning h2 { max-width: none; }
 }
-@media (max-width: 1050px) {
+@media (max-width: 1170px) {
   .header-inner { grid-template-columns: 1fr auto; min-height: 4.2rem; }
   .header-tools { grid-column: 2; }
   .header-action { display: none; }

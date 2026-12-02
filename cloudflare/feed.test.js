@@ -42,3 +42,16 @@ test('scheduled updates share one feed and reader requests never contact YouTube
   snapshot.updatedAt -= 16 * 60_000;
   assert.equal((await onRequestGet({ env })).status, 503);
 });
+
+test('the site Worker serves the saved feed and delegates assets', async () => {
+  const { default: site } = await import('./site-worker.js');
+  const env = {
+    ASSETS: { fetch: () => new Response('static asset') },
+    YOUTUBE_FEED: { get: async () => ({ channelId: 'test-channel', updatedAt: Date.now(), events: [] }) },
+  };
+  assert.equal(await (await site.fetch(new Request('https://test.example/'), env)).text(), 'static asset');
+  const feed = await site.fetch(new Request('https://test.example/api/youtube-live'), env);
+  assert.deepEqual(await feed.json(), { status: 'ok', channelId: 'test-channel', events: [] });
+  const rejected = await site.fetch(new Request('https://test.example/api/youtube-live', { method: 'POST' }), env);
+  assert.equal(rejected.status, 405);
+});

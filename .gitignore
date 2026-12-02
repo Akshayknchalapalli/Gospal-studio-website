@@ -6,3 +6,4 @@ dist/
 .dev.vars*
 cloudflare/wrangler.toml
 .wrangler/
+cloudflare/wrangler.site.toml

@@ -1,6 +1,10 @@
 # Watch Live setup
 
-The preview includes a labeled playback demo when YouTube credentials have not been configured. The sample is an existing recording. The demo's Upcoming, Live now and Replay controls do not represent an active broadcast.
+## Pinned stream without an API key
+
+The preview uses a real YouTube event from the studio’s channel. Edit `youtubeChannel.broadcasts` in `src/content.js` to add or replace an event. Enter its public video ID, title and optional event date, then deploy. The page embeds YouTube directly. The date is shown as supplied, and the YouTube player determines playback availability.
+
+Pinned broadcasts work without a YouTube Data API key or a server request from the website. Set `VITE_YOUTUBE_AUTO_DISCOVERY=true` when you want automatic discovery in addition to pinned broadcasts. The channel’s YouTube Streams tab is always linked.
 
 ## YouTube Studio
 
@@ -9,7 +13,7 @@ The preview includes a labeled playback demo when YouTube credentials have not b
 3. Copy the public watch URL and verify playback on the deployed website using one test event. For an encoder such as OBS, enter the stream key only in the encoder. Start the encoder, then confirm Go Live in YouTube Studio unless auto-start was explicitly enabled.
 4. Keep the stream public and embeddable if a public replay is wanted. Playback may take time to become available after the event.
 
-## Vercel Preview environment
+## Vercel Preview environment for optional automatic discovery
 
 - `YOUTUBE_CHANNEL_ID` — The official channel ID starting with UC. Do not use the channel handle for this variable.
 - `YOUTUBE_API_KEY` — Enable YouTube Data API v3 in Google Cloud and create a key restricted to that API. Save it directly in Vercel, scoped to Preview and this branch for testing. Redeploy the preview after setting variables. The key stays on the server. No channel OAuth or stream key is required for public discovery.

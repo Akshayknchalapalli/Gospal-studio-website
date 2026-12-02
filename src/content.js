@@ -1,3 +1,10 @@
+export const youtubeChannel = {
+  id: 'UCoM3KvOzQWfqU6PHXZtnH6A',
+  broadcasts: [
+    { id: 'kNp0k8ctVdw', title: 'Kalyan & Akila’s Wedding Celebrations', date: '2026-12-03', state: 'pinned' },
+  ],
+};
+
 export const studio = {
   name: 'Suresh Live Medias',
   location: 'Bhimavaram, Andhra Pradesh',

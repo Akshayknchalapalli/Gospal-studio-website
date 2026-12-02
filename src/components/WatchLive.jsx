@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Play, Radio } from 'lucide-react';
-import { films } from '../content.js';
+import { films, youtubeChannel } from '../content.js';
 
 const dateFormat = new Intl.DateTimeFormat('en-IN', {
   dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Kolkata',
 });
+const dayFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'full', timeZone: 'Asia/Kolkata' });
+const discoveryEnabled = !youtubeChannel.broadcasts.length || import.meta.env.VITE_YOUTUBE_AUTO_DISCOVERY === 'true';
 const sample = films.find(({ event }) => event === 'gospel');
 const demoStart = new Date(Date.now() + 86400_000).toISOString();
 const demoVideo = { id: new URL(sample.url).searchParams.get('v'), title: sample.title };
@@ -19,6 +21,7 @@ function useYouTubeSchedule() {
   const [featured, setFeatured] = useState(null);
 
   useEffect(() => {
+    if (!discoveryEnabled) return;
     const controller = new AbortController();
 
     async function refresh(query, update) {
@@ -66,11 +69,13 @@ function useYouTubeSchedule() {
 }
 
 const stateLabels = { upcoming: 'Upcoming', live: 'Live now', replay: 'Replay' };
+const streamLabels = { ...stateLabels, pinned: 'Featured broadcast' };
+const playLabels = { upcoming: 'Open YouTube player', live: 'Watch live here', replay: 'Watch replay here', pinned: 'Open stream player' };
 
 function StreamPlayer({ event, demo = false }) {
   const [loaded, setLoaded] = useState(false);
   const watchUrl = `https://www.youtube.com/watch?v=${event.id}`;
-  const label = event.state === 'upcoming' ? 'Open YouTube player' : demo ? 'Play sample recording' : event.state === 'live' ? 'Watch live here' : 'Watch replay here';
+  const label = demo ? 'Play sample recording' : playLabels[event.state];
 
   return <article className="stream-card">
     <div className="stream-screen">
@@ -84,8 +89,11 @@ function StreamPlayer({ event, demo = false }) {
     </div>
     <div className="stream-detail">
       <div>
-        <p className={`stream-state stream-state-${event.state}`}>{demo ? `Demo · ${stateLabels[event.state]}` : stateLabels[event.state]}</p>
+        <p className={`stream-state stream-state-${event.state}`}>{demo ? `Demo · ${stateLabels[event.state]}` : streamLabels[event.state]}</p>
         <h3>{event.title}</h3>
+        {event.date && <p className="stream-time"><time dateTime={event.date}>
+          {dayFormat.format(new Date(event.date))}
+        </time></p>}
         {event.state === 'upcoming' && event.startsAt && <p className="stream-time">
           <time dateTime={event.startsAt}>{dateFormat.format(new Date(event.startsAt))}</time> IST
         </p>}
@@ -101,22 +109,24 @@ export default function WatchLive() {
   const [demoState, setDemoState] = useState('upcoming');
   const featuredEvent = featured?.events?.[0];
   const discovered = feed?.events?.filter(({ id }) => id !== featuredEvent?.id) || [];
-  const events = [featuredEvent, ...discovered].filter(Boolean);
+  const automatic = [featuredEvent, ...discovered].filter(Boolean);
+  const automaticIds = new Set(automatic.map(({ id }) => id));
+  const events = [...automatic, ...youtubeChannel.broadcasts.filter(({ id }) => !automaticIds.has(id))];
   const event = events.find(({ id }) => id === selected) || events.find(({ state }) => state === 'live') || events[0];
-  const demo = feed?.status === 'demo';
-  const channelId = feed?.channelId || featured?.channelId;
+  const demo = !event && feed?.status === 'demo';
+  const channelId = feed?.channelId || featured?.channelId || youtubeChannel.id;
   const channelUrl = channelId && `https://www.youtube.com/channel/${channelId}/streams`;
 
   return <section className="watch-live section" id="watch-live" aria-labelledby="watch-live-title">
     <div className="container">
       <div className="section-heading">
         <div><p className="eyebrow"><Radio aria-hidden="true" size={17} /> YouTube broadcasts</p><h2 id="watch-live-title">Watch Live</h2></div>
-        {channelUrl && <a className="button button-outline" href={channelUrl} target="_blank" rel="noreferrer">View YouTube channel</a>}
+        {channelUrl && <a className="button button-outline" href={channelUrl} target="_blank" rel="noreferrer">View all streams on YouTube</a>}
       </div>
       {event && <StreamPlayer key={event.id} event={event} />}
       {events.length > 1 && <ul className="stream-list" aria-label="Available broadcasts">
         {events.map((item) => <li key={item.id}><button type="button" aria-pressed={item.id === event.id}
-          onClick={() => setSelected(item.id)}><small>{stateLabels[item.state]}</small>{item.title}</button></li>)}
+          onClick={() => setSelected(item.id)}><small>{streamLabels[item.state]}</small>{item.title}</button></li>)}
       </ul>}
       {demo && <><p className="stream-note">Preview only. Switch between schedule states below. Playback uses a past broadcast.</p>
         <div className="stream-demo-controls" role="group" aria-label="Preview broadcast state">

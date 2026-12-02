@@ -1,5 +1,5 @@
 {
-  "name": "suresh-live-medias",
+  "name": "gospal-studio-website",
   "main": "cloudflare/site-worker.js",
   "compatibility_date": "2026-12-02",
   "compatibility_flags": ["nodejs_compat"],

@@ -5,13 +5,13 @@ The root `wrangler.jsonc` deploys the site assets and a Worker script for both t
 ## Deploy from your Cloudflare dashboard
 
 1. Open your existing Worker in **Workers & Pages**. Under **Settings → Build**, connect the GitHub repository if needed and select `main`.
-2. Set the build command to `npm run build:cloudflare` and the deploy command to `npx wrangler@4 deploy --config wrangler.jsonc`. Leave the root directory at the repository root. The target in the config is `suresh-live-medias`. If the build reports a name mismatch, accept only a change to the `name` that matches your existing Worker's name.
+2. Set the build command to `npm run build:cloudflare` and the deploy command to `npx wrangler@4 deploy --config wrangler.jsonc`. Leave the root directory at the repository root. The target in the config is `gospal-studio-website`. If the build reports a name mismatch, accept only a change to the `name` that matches your existing Worker's name.
 3. Run a build. Once the Worker script and binding are deployed, open the Worker's **Settings → Variables and Secrets** and set `YOUTUBE_API_KEY` as a **Secret**. Use your existing Google Cloud YouTube Data API v3 key.
 4. After the first hourly discovery run, check `/api/youtube-live` for `"status":"ok"`, then open `/#watch-live` and test both buttons.
 
 ## Deploy from the command line
 
-If the existing Worker is not named `suresh-live-medias`, pass `--name YOUR_WORKER_NAME` to both Wrangler commands. Run from the repo root and enter the key only at the prompt.
+If the existing Worker is not named `gospal-studio-website`, pass `--name YOUR_WORKER_NAME` to both Wrangler commands. Run from the repo root and enter the key only at the prompt.
 
 ```sh
 npm ci

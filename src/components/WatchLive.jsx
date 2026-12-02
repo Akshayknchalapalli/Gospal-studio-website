@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Play, Radio } from 'lucide-react';
 import { films, youtubeChannel } from '../content.js';
 
@@ -11,88 +11,15 @@ const sample = films.find(({ event }) => event === 'gospel');
 const demoStart = new Date(Date.now() + 86400_000).toISOString();
 const demoVideo = { id: new URL(sample.url).searchParams.get('v'), title: sample.title };
 
-async function getFeed(query, signal) {
-  const response = await fetch(`/api/youtube-live${query}`, { signal });
+async function getFeed(query = '') {
+  const response = await fetch(`/api/youtube-live${query}`);
   return response.json();
 }
 
-function useYouTubeSchedule() {
-  const [feed, setFeed] = useState(null);
-  const [featured, setFeatured] = useState(null);
-  const [status, setStatus] = useState(null);
-
-  useEffect(() => {
-    if (!discoveryEnabled) return;
-    const controller = new AbortController();
-
-    async function refresh(query, update) {
-      if (document.hidden) return;
-      try {
-        update(await getFeed(query, controller.signal));
-      } catch {
-        if (!controller.signal.aborted) update({ status: 'unavailable', events: [] });
-      }
-    }
-    const refreshFeed = () => refresh('', setFeed);
-    refreshFeed();
-    const discover = window.setInterval(refreshFeed, 300_000);
-    document.addEventListener('visibilitychange', refreshFeed);
-    return () => {
-      controller.abort();
-      window.clearInterval(discover);
-      document.removeEventListener('visibilitychange', refreshFeed);
-    };
-  }, []);
-
-  const hasFeatured = Boolean(feed?.featured || featured?.featured);
-  useEffect(() => {
-    if (!hasFeatured) return;
-    const controller = new AbortController();
-    async function refresh() {
-      if (document.hidden) return;
-      try {
-        setFeatured(await getFeed('?mode=featured', controller.signal));
-      } catch {
-        if (!controller.signal.aborted) setFeatured({ status: 'unavailable', events: [] });
-      }
-    }
-    refresh();
-    const interval = window.setInterval(refresh, 90_000);
-    document.addEventListener('visibilitychange', refresh);
-    return () => {
-      controller.abort();
-      window.clearInterval(interval);
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, [hasFeatured]);
-
-  const roster = feed?.roster;
-  useEffect(() => {
-    if (!roster) return;
-    const controller = new AbortController();
-
-    async function refresh() {
-      if (document.hidden) return;
-      try {
-        const current = await getFeed(`?roster=${roster}`, controller.signal);
-        if (!controller.signal.aborted && current.status === 'ok') setStatus({ roster, events: current.events });
-      } catch {
-        // The discovery response stays visible if a status check fails.
-      }
-    }
-
-    refresh();
-    const interval = window.setInterval(refresh, 120_000);
-    document.addEventListener('visibilitychange', refresh);
-    return () => {
-      controller.abort();
-      window.clearInterval(interval);
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, [roster]);
-
-  return { feed, featured, tracked: status && roster === status.roster ? status.events : feed?.events };
-}
+const filters = [
+  { state: 'upcoming', label: 'Show scheduled streams' },
+  { state: 'live', label: 'Show live streams' },
+];
 
 const stateLabels = { upcoming: 'Upcoming', live: 'Live now', replay: 'Replay' };
 const streamLabels = { ...stateLabels, pinned: 'Featured broadcast' };
@@ -135,18 +62,55 @@ function StreamPlayer({ event, demo = false }) {
 }
 
 export default function WatchLive() {
-  const { feed, featured, tracked } = useYouTubeSchedule();
+  const [feed, setFeed] = useState(null);
+  const [pending, setPending] = useState(false);
+  const [checkedLive, setCheckedLive] = useState(false);
+  const [filter, setFilter] = useState(null);
   const [selected, setSelected] = useState(null);
   const [demoState, setDemoState] = useState('upcoming');
-  const featuredEvent = featured?.events?.[0];
-  const discovered = tracked?.filter(({ id }) => id !== featuredEvent?.id) || [];
-  const automatic = [featuredEvent, ...discovered].filter(Boolean);
-  const fallback = feed?.status === 'ok' ? [] : youtubeChannel.broadcasts.filter(({ id }) => id !== featuredEvent?.id);
-  const events = [...automatic, ...fallback];
-  const event = events.find(({ id }) => id === selected) || events.find(({ state }) => state === 'live') || events[0];
+
+  async function loadStreams({ checkStatus = false, reuseFeed = false } = {}) {
+    if (pending || !discoveryEnabled) return;
+    setPending(true);
+    try {
+      const result = reuseFeed ? { ...feed } : await getFeed();
+      if (result.status === 'ok' && (result.featured || (checkStatus && result.roster))) {
+        const [featured, tracked] = await Promise.allSettled([
+          result.featured ? getFeed('?mode=featured') : null,
+          checkStatus && result.roster ? getFeed(`?roster=${encodeURIComponent(result.roster)}`) : null,
+        ]);
+        const hasFreshStatus = tracked.value?.status === 'ok';
+        const details = hasFreshStatus ? tracked.value.events : result.events;
+        if (hasFreshStatus) setCheckedLive(true);
+        const featuredEvent = featured.value?.events?.[0];
+        result.events = featuredEvent ? [featuredEvent, ...details.filter(({ id }) => id !== featuredEvent.id)] : details;
+      }
+      setFeed(result);
+    } catch {
+      setFeed({ status: 'unavailable', events: [] });
+    } finally {
+      setPending(false);
+    }
+  }
+
+  function showStreams(state) {
+    setFilter(state);
+    setSelected(null);
+    if (!feed || feed.status === 'unavailable') loadStreams({ checkStatus: state === 'live' });
+    else if (state === 'live' && feed.roster && !checkedLive) loadStreams({ checkStatus: true, reuseFeed: true });
+  }
+
+  const fallback = discoveryEnabled && (!filter || pending || feed?.status === 'ok') ? [] : youtubeChannel.broadcasts;
+  const matching = feed?.events?.filter(({ state }) => state === filter) || [];
+  const events = [...matching, ...fallback];
+  const selectedEvent = events.find(({ id }) => id === selected) || feed?.events?.find(({ id }) => id === selected);
+  const event = selectedEvent || events[0];
   const demo = !event && feed?.status === 'demo';
-  const channelId = feed?.channelId || featured?.channelId || youtubeChannel.id;
+  const channelId = feed?.channelId || youtubeChannel.id;
   const channelUrl = channelId && `https://www.youtube.com/channel/${channelId}/streams`;
+  const emptyMessage = pending ? 'Checking broadcasts…' : feed?.status === 'ok'
+    ? (filter === 'live' ? 'No streams are live right now' : 'No scheduled streams right now')
+    : 'Broadcast listings are temporarily unavailable';
 
   return <section className="watch-live section" id="watch-live" aria-labelledby="watch-live-title">
     <div className="container">
@@ -154,9 +118,15 @@ export default function WatchLive() {
         <div><p className="eyebrow"><Radio aria-hidden="true" size={17} /> YouTube broadcasts</p><h2 id="watch-live-title">Watch Live</h2></div>
         {channelUrl && <a className="button button-outline" href={channelUrl} target="_blank" rel="noreferrer">View all streams on YouTube</a>}
       </div>
+      {discoveryEnabled && <div className="stream-filter-controls" role="group" aria-label="Browse broadcasts">
+        {filters.map(({ state, label }) => <button key={state} type="button" className="button button-outline" disabled={pending}
+          aria-pressed={filter === state} onClick={() => showStreams(state)}>{label}</button>)}
+        {feed && <button type="button" className="button button-outline" disabled={pending}
+          onClick={() => { setSelected(event?.id || null); loadStreams({ checkStatus: true }); }}>Refresh streams</button>}
+      </div>}
       {event && <StreamPlayer key={event.id} event={event} />}
       {events.length > 1 && <ul className="stream-list" aria-label="Available broadcasts">
-        {events.map((item) => <li key={item.id}><button type="button" aria-pressed={item.id === event.id}
+        {events.map((item) => <li key={item.id}><button type="button" aria-pressed={item.id === event?.id}
           onClick={() => setSelected(item.id)}><small>{streamLabels[item.state]}</small>{item.title}</button></li>)}
       </ul>}
       {demo && <><p className="stream-note">Preview only. Switch between schedule states below. Playback uses a past broadcast.</p>
@@ -165,8 +135,8 @@ export default function WatchLive() {
             aria-pressed={state === demoState} onClick={() => setDemoState(state)}>{label}</button>)}
         </div>
         <StreamPlayer key={demoState} event={{ ...demoVideo, state: demoState, startsAt: demoStart }} demo /></>}
-      {!event && !demo && <div className="stream-empty">
-        <h3>{feed?.status === 'ok' ? 'No live or upcoming broadcasts' : !feed ? 'Checking broadcast schedule…' : 'Broadcast schedule is unavailable'}</h3>
+      {!event && !demo && (filter || !discoveryEnabled) && <div className="stream-empty" aria-live="polite">
+        <h3>{emptyMessage}</h3>
         <a className="button button-outline" href={channelUrl || '#films'}> {channelUrl ? 'Check YouTube for updates' : 'Watch event films'}</a>
       </div>}
     </div>

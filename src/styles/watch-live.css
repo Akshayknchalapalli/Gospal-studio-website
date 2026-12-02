@@ -17,5 +17,5 @@
 .stream-list button { display: grid; width: 100%; gap: .2rem; height: 100%; padding: .7rem .9rem; text-align: start; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-card); }
 .stream-list button[aria-pressed='true'] { border-color: var(--accent-text); }
 .stream-list small { color: var(--text-muted); }
-.stream-demo-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .8rem; }
-.stream-demo-controls button[aria-pressed='true'] { border-color: var(--accent-text); }
+.stream-demo-controls, .stream-filter-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .8rem; }
+.stream-demo-controls button[aria-pressed='true'], .stream-filter-controls button[aria-pressed='true'] { border-color: var(--accent-text); }

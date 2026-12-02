@@ -21,9 +21,9 @@ Pinned broadcasts work without a YouTube Data API key or a server request from t
 
 The automatic feed finds upcoming and active public, embeddable broadcasts. It uses two searches per discovery cache miss. A 45-minute cadence is about 64 searches per day for a single continuously active cache. Edge caches can fill separately across locations or deployments, so review actual Google Cloud usage before shortening the interval.
 
-Once the feed finds events, it returns a signed list of those video IDs. The website uses it to batch status checks every two minutes while the page is visible. Each cache miss uses one video-details unit and zero search calls. The same player stays open when a stream changes from upcoming to live. A completed stream can remain visible as a replay while the current set is tracked. Discovery does not search the full replay archive.
+Once the feed finds events, it returns a signed list of those video IDs. The website uses it to batch status checks when a visitor first checks the live list or selects Refresh streams. The roster response is cached for two minutes. Each cache miss uses one video-details unit and zero search calls. An opened broadcast stays selected when a manual refresh updates its status. A completed stream can remain visible as a replay while the current set is tracked. Discovery does not search the full replay archive.
 
-Enable `VITE_YOUTUBE_AUTO_DISCOVERY=true` for an API-only schedule on the preview. A successful empty API feed displays an empty schedule. The independently configured preview stream remains available if discovery is disabled or unavailable. Playback goes directly through YouTube.
+Enable `VITE_YOUTUBE_AUTO_DISCOVERY=true` to enable discovery. The browser requests the feed only when a visitor selects Show scheduled streams or Show live streams. Switching views reuses the discovered list. The first live view can check those known IDs for their latest status. A successful empty API feed displays an empty schedule. The independently configured preview stream remains available if discovery is disabled or unavailable. Playback goes directly through YouTube.
 
 ## Verification
 

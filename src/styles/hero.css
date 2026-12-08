@@ -13,7 +13,6 @@
 .hero-media::after { content: ''; background: linear-gradient(180deg, color-mix(in srgb, var(--overlay) 60%, transparent), var(--overlay) 47%, var(--hero-edge)); }
 .hero-media img { object-fit: cover; object-position: center 49%; opacity: 0; transition: opacity var(--medium) var(--ease-out); }
 .hero-media img[data-scene='wedding'] { object-position: center 42%; }
-.hero-media img[data-scene='gospel'] { object-position: center 60%; }
 .hero-media img.current-scene { opacity: 1; }
 @starting-style { .hero-media img.current-scene:not([data-scene='stage']) { opacity: 0; } }
 .hero-copy { align-self: center; padding-block: clamp(3rem, 9vw, 9rem) clamp(2.5rem, 5vw, 5rem); text-align: center; }

@@ -30,7 +30,6 @@
 .event-panel { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-width: 0; background: var(--surface-card); border-radius: var(--radius-lg); }
 .event-image { min-height: clamp(24rem, 34vw, 31rem); position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-md) 0 0 var(--radius-md); animation: image-in 520ms var(--ease-out) both; }
 .event-image > .event-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.event-logo { position: absolute; inset: auto 1rem 1rem auto; width: clamp(6.5rem, 11vw, 9rem); height: auto; clip-path: circle(48% at 50% 49%); mix-blend-mode: screen; opacity: .88; pointer-events: none; }
 .event-image figcaption { position: absolute; inset: auto auto .85rem .85rem; border-radius: var(--radius-sm); padding: .35rem .6rem; background: var(--image-shade); color: var(--inverse-text); font-size: .875rem; }
 .event-details { min-width: 0; padding: clamp(1.25rem, 3.25vw, 3.25rem); }
 .event-copy { animation: panel-in 400ms var(--ease-out) both; }

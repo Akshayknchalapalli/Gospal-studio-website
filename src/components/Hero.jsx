@@ -3,11 +3,11 @@ import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { events, studio } from '../content.js';
 
 const wedding = events.find(({ id }) => id === 'wedding');
-const gospel = events.find(({ id }) => id === 'gospel');
+const studioSession = events.find(({ id }) => id === 'studio');
 const scenes = [
   { id: 'stage', label: 'Stage events', image: '/media/production.webp', alt: 'Illustration of an audience facing an amber-lit event stage' },
   { ...wedding, label: 'Weddings' },
-  { ...gospel, label: 'Church & Gospel' },
+  { ...studioSession, label: studioSession.tab },
 ];
 
 export default function Hero({ onBook }) {
@@ -35,7 +35,7 @@ export default function Hero({ onBook }) {
       <div className="container hero-copy">
         <p className="hero-location">Event production in Bhimavaram</p>
         <h1 id="hero-title">Wedding films. Live events.</h1>
-        <p className="hero-description">Photography, livestreaming, LED screens and JBL sound for weddings, church gatherings and stage shows.</p>
+        <p className="hero-description">Photography, livestreaming, LED screens and JBL sound for weddings, celebrations, stage shows and community events.</p>
         <div className="hero-actions">
           <button className="button button-primary" type="button" onClick={() => onBook()}>{studio.quoteAction}</button>
           <a className="button hero-explore" href="#films"><Play aria-hidden="true" size={17} /> Watch real event films</a>

@@ -11,7 +11,7 @@ import WatchLive from './components/WatchLive.jsx';
 import { useTheme } from './useTheme.js';
 import { useScrollReveal } from './useScrollReveal.js';
 
-const links = [['services', 'Services'], ['events', 'Events'], ['watch-live', 'Watch Live'], ['pricing', 'Pricing'], ['gospel', 'Gospel Media'], ['studio', 'Studio'], ['contact', 'Contact']];
+const links = [['services', 'Services'], ['events', 'Events'], ['watch-live', 'Watch Live'], ['pricing', 'Pricing'], ['studio', 'Studio'], ['contact', 'Contact']];
 
 
 function Brand() {
@@ -123,7 +123,6 @@ function Studio({ onPoster }) {
 
 const coverageCards = [
   { id: 'wedding', serviceIds: ['photo', 'film', 'drone'] },
-  { id: 'gospel', serviceIds: ['stream', 'mix', 'sound'] },
   { id: 'stage', serviceIds: ['led', 'sound', 'stream'] },
 ].map(({ id, serviceIds }) => ({
   event: events.find((event) => event.id === id),
@@ -154,24 +153,20 @@ function Films() {
   </section>;
 }
 
-function GospelMedia({ onBook }) {
-  const { event, film } = coverageCards.find(({ event }) => event.id === 'gospel');
-
-  return <section className="gospel-feature" id="gospel" aria-labelledby="gospel-title">
-    <div className="container gospel-inner">
-      <figure className="gospel-image">
-        <img src={event.image} alt={event.alt} width="1000" height="750" loading="lazy" />
+function LiveProduction({ onBook }) {
+  return <section className="production-feature" aria-labelledby="production-feature-title">
+    <div className="container production-feature-inner">
+      <figure className="production-feature-image">
+        <img src="/media/broadcast.webp" alt="Illustration of a technician overseeing a live video mix" width="1000" height="750" loading="lazy" />
         <figcaption>Illustrative imagery</figcaption>
       </figure>
-      <div className="gospel-copy" data-scroll-reveal>
-        <img className="gospel-brand" src={event.logo.src} alt="" width="120" height="120" loading="lazy" />
-        <h2 id="gospel-title">Gospel Media Service</h2>
-        <p>Church livestreaming, multi-camera production and sound for worship services, Christian weddings and gospel gatherings in Bhimavaram.</p>
-        <p className="gospel-booking">Church and gospel bookings use the Suresh Live Medias booking number.</p>
-        <div className="gospel-actions">
-          <button className="button button-primary" type="button" onClick={() => onBook(event.type, event.services)}>{studio.quoteAction}</button>
-          <a className="coverage-film-link" href={film.url} target="_blank" rel="noreferrer">
-            <Play size={18} aria-hidden="true" /> Watch the Holy Lutheran Church recording
+      <div className="production-feature-copy" data-scroll-reveal>
+        <h2 id="production-feature-title">Live production for your event</h2>
+        <p>Suresh Live Medias provides livestreaming, multi-camera production, LED screens and sound for celebrations, school programmes, stage shows and community events in Bhimavaram.</p>
+        <div className="production-feature-actions">
+          <button className="button button-primary" type="button" onClick={() => onBook('', ['stream', 'mix', 'led', 'sound'])}>{studio.quoteAction}</button>
+          <a className="coverage-film-link" href="#watch-live">
+            <Play size={18} aria-hidden="true" /> Explore live streams
           </a>
         </div>
       </div>
@@ -218,7 +213,7 @@ export default function App() {
         </div>
       </section>
       <Pricing onBook={openEnquiry} />
-      <GospelMedia onBook={openEnquiry} />
+      <LiveProduction onBook={openEnquiry} />
       <Planning />
       <Studio onPoster={setPoster} />
       <Contact onBook={openEnquiry} />

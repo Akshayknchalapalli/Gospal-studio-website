@@ -77,12 +77,12 @@
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .films { position: relative; margin-top: -1.25rem; padding-block: 0 clamp(1.25rem, 2vw, 2rem); }
 .films + #services { padding-block-start: clamp(1.5rem, 2.5vw, 2.75rem); }
-.coverage-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.65rem, 1.5vw, 1.5rem); padding: 0; margin: 0; list-style: none; }
+.coverage-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.65rem, 1.5vw, 1.5rem); padding: 0; margin: 0; list-style: none; }
 .coverage-card { display: flex; flex-direction: column; min-width: 0; background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.coverage-image, .gospel-image { position: relative; overflow: hidden; background: var(--inverse-panel); }
+.coverage-image, .production-feature-image { position: relative; overflow: hidden; background: var(--inverse-panel); }
 .coverage-image { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
-.coverage-image img, .gospel-image img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-.coverage-image figcaption, .gospel-image figcaption { position: absolute; bottom: .55rem; left: .55rem; padding: .2rem .5rem; border-radius: var(--radius-sm); color: var(--inverse-text); background: var(--hero-edge); font-size: .8125rem; }
+.coverage-image img, .production-feature-image img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.coverage-image figcaption, .production-feature-image figcaption { position: absolute; bottom: .55rem; left: .55rem; padding: .2rem .5rem; border-radius: var(--radius-sm); color: var(--inverse-text); background: var(--hero-edge); font-size: .8125rem; }
 .coverage-copy { flex: 1; display: flex; flex-direction: column; align-items: start; padding: clamp(.9rem, 2vw, 1.7rem); }
 .coverage-copy h3 { font-size: clamp(1.45rem, 2.35vw, 2.45rem); letter-spacing: -.04em; }
 .coverage-copy p { margin: .55rem 0 .7rem; color: var(--text-muted); }
@@ -92,18 +92,16 @@
 .coverage-film-link small { font-size: .875rem; color: var(--text-muted); }
 .coverage-film-link:hover { text-decoration: underline; text-underline-offset: .2em; }
 
-.gospel-feature { padding-block: clamp(2rem, 4.5vw, 5rem); background: var(--surface-muted); }
-.gospel-inner { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 5vw, 5.5rem); }
-.gospel-image { border-radius: var(--radius-lg); }
-.gospel-brand { width: clamp(4rem, 6vw, 6.5rem); height: auto; aspect-ratio: 1; margin-bottom: .8rem; }
-.gospel-copy h2 { font-size: clamp(2.25rem, 4.3vw, 4.75rem); text-wrap: balance; }
-.gospel-copy p { margin-top: .7rem; max-width: 53ch; color: var(--text-muted); }
-.gospel-booking { font-size: .9375rem; }
-.gospel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1.05rem; }
+.production-feature { padding-block: clamp(2rem, 4.5vw, 5rem); background: var(--surface-muted); }
+.production-feature-inner { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 5vw, 5.5rem); }
+.production-feature-image { border-radius: var(--radius-lg); }
+.production-feature-copy h2 { font-size: clamp(2.25rem, 4.3vw, 4.75rem); text-wrap: balance; }
+.production-feature-copy p { margin-top: .7rem; max-width: 53ch; color: var(--text-muted); }
+.production-feature-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1.05rem; }
 
 @media (max-width: 735px) {
   .films { margin-top: 0; padding-top: .8rem; }
-  .coverage-cards, .gospel-inner { grid-template-columns: minmax(0, 1fr); }
+  .coverage-cards, .production-feature-inner { grid-template-columns: minmax(0, 1fr); }
   .coverage-card { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); }
   .coverage-image { border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
   .coverage-image img { height: 100%; }

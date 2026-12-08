@@ -1,9 +1,9 @@
 import { lazy, Suspense, useState } from 'react';
-import { ArrowUpRight, ChevronDown, Church, Clapperboard, Heart, Monitor, Play } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Clapperboard, Heart, Monitor, Play } from 'lucide-react';
 import { events, films, quoteNotes, services, studio } from '../content.js';
 
 const ProductionChart = lazy(() => import('./ProductionChart.jsx'));
-const icons = { wedding: Heart, stage: Monitor, gospel: Church, studio: Clapperboard };
+const icons = { wedding: Heart, stage: Monitor, studio: Clapperboard };
 
 export default function EventExplorer({ onBook }) {
   const [index, setIndex] = useState(0);
@@ -40,7 +40,6 @@ export default function EventExplorer({ onBook }) {
       <div className="event-panel" id="event-panel" role="tabpanel" aria-labelledby={`tab-${event.id}`} tabIndex={0}>
         <figure className="event-image" key={event.id}>
           <img className="event-backdrop" src={event.image} alt={event.alt} loading="lazy" width="1000" height="750" />
-          {event.logo && <img className="event-logo" src={event.logo.src} alt={event.logo.alt} width="600" height="600" />}
           <figcaption>Illustrative imagery</figcaption>
         </figure>
         <div className="event-details">

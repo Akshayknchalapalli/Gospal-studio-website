@@ -49,9 +49,9 @@
 .contact-inner { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, auto); justify-content: start; align-items: center; gap: 1.25rem clamp(1.75rem, 4vw, 5rem); padding-block: clamp(2rem, 3vw, 3.5rem); }
 .contact h2 { font-size: clamp(2.3rem, 4.15vw, 4.75rem); text-wrap: balance; }
 .contact-actions { display: grid; gap: .6rem; }
-.phone-links { display: flex; flex-wrap: wrap; gap: .55rem 1.05rem; }
-.phone-links a, .footer > a:last-child { display: inline-flex; gap: .42rem; align-items: center; font-weight: 750; }
-.phone-links a:hover, .footer > a:last-child:hover { text-decoration: underline; text-underline-offset: .2em; }
+.contact-links { display: flex; flex-wrap: wrap; gap: .55rem 1.05rem; }
+.contact-links a, .footer > a:last-child { display: inline-flex; gap: .42rem; align-items: center; font-weight: 750; }
+.contact-links a:hover, .footer > a:last-child:hover { text-decoration: underline; text-underline-offset: .2em; }
 .footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.65rem; padding-block: .8rem; }
 .footer > span { color: var(--text-muted); }
 

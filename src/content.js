@@ -6,6 +6,7 @@ export const studio = {
     { label: '+91 91537 77999', href: 'tel:+919153777999' },
     { label: '+91 98482 75382', href: 'tel:+919848275382' },
   ],
+  email: 'contact@sureshlivemedia.in',
   whatsapp: 'https://wa.me/919153777999',
   quoteAction: 'Check availability & get a quote',
 };

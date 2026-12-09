@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, CalendarDays, ClipboardList, FileImage, MapPin, Menu, MessageCircle, Moon, Phone, Play, SlidersHorizontal, Sun, X } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, ClipboardList, FileImage, Mail, MapPin, Menu, MessageCircle, Moon, Phone, Play, SlidersHorizontal, Sun, X } from 'lucide-react';
 import { events, films, posters, services, studio } from './content.js';
 import Dialog from './components/Dialog.jsx';
 import Enquiry from './components/Enquiry.jsx';
@@ -180,7 +180,10 @@ function Contact({ onBook }) {
       <div><p className="eyebrow">Bookings</p><h2 id="contact-title">Tell us about your event.</h2></div>
       <div className="contact-actions">
         <button className="button button-primary" type="button" onClick={() => onBook()}><MessageCircle size={19} aria-hidden="true" /> {studio.quoteAction}</button>
-        <div className="phone-links">{studio.phones.map(({ href, label }) => <a href={href} key={href}><Phone size={15} aria-hidden="true" />{label}</a>)}</div>
+        <div className="contact-links">
+          {studio.phones.map(({ href, label }) => <a href={href} key={href}><Phone size={15} aria-hidden="true" />{label}</a>)}
+          <a href={`mailto:${studio.email}`}><Mail size={15} aria-hidden="true" />{studio.email}</a>
+        </div>
       </div>
     </div>
   </section>;

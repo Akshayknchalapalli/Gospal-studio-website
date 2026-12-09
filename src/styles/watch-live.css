@@ -23,8 +23,13 @@
 .stream-state { margin-bottom: .35rem; font-weight: 750; }
 .stream-time, .stream-note { color: var(--text-muted); margin-block: .5rem; }
 .stream-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .65rem; }
-.stream-list button { display: grid; width: 100%; gap: .2rem; height: 100%; padding: .7rem .9rem; text-align: start; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-card); }
+.stream-list button { display: grid; width: 100%; gap: .2rem; height: 100%; padding: .7rem .9rem; text-align: start; overflow-wrap: anywhere; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-card); }
 .stream-list button[aria-pressed='true'] { border-color: var(--accent-text); }
 .stream-list small { color: var(--text-muted); }
 .stream-filter-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .8rem; }
 .stream-filter-controls button[aria-pressed='true'] { border-color: var(--accent-text); }
+
+@media (max-width: 420px) {
+  .stream-filter-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stream-filter-controls .button { width: 100%; padding-inline: .55rem; }
+}

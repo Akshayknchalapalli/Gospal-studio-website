@@ -47,6 +47,8 @@
 }
 
 @media (max-width: 400px) {
+  .hero-actions { display: grid; }
+  .hero-actions .button { width: 100%; }
   .showcase-controls { display: grid; grid-template-columns: 1fr 1fr; }
   .showcase-scenes { grid-row: 1; grid-column: 1 / -1; column-gap: .85rem; }
   .scene-previous { justify-self: end; }

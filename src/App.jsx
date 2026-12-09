@@ -177,14 +177,27 @@ function LiveProduction({ onBook }) {
 function Contact({ onBook }) {
   return <section className="contact" id="contact" aria-labelledby="contact-title">
     <div className="container contact-inner">
-      <div><p className="eyebrow">Bookings</p><h2 id="contact-title">Tell us about your event.</h2></div>
-      <div className="contact-actions">
-        <button className="button button-primary" type="button" onClick={() => onBook()}><MessageCircle size={19} aria-hidden="true" /> {studio.quoteAction}</button>
-        <div className="contact-links">
-          {studio.phones.map(({ href, label }) => <a href={href} key={href}><Phone size={15} aria-hidden="true" />{label}</a>)}
-          <a href={`mailto:${studio.email}`}><Mail size={15} aria-hidden="true" />{studio.email}</a>
-        </div>
+      <div className="contact-copy">
+        <p className="eyebrow">Bookings</p>
+        <h2 id="contact-title">Tell us about your event.</h2>
+        <button className="button button-primary" type="button" onClick={() => onBook()}>
+          <MessageCircle size={19} aria-hidden="true" /> {studio.quoteAction}
+        </button>
       </div>
+      <ul className="contact-links" aria-label="Studio contact details">
+        {studio.phones.map(({ href, label }, index) => <li key={href}>
+          <a href={href}>
+            <Phone size={17} aria-hidden="true" />
+            <span><small>{index === 0 ? 'Call the studio' : 'Alternate number'}</small>{label}</span>
+          </a>
+        </li>)}
+        <li>
+          <a href={`mailto:${studio.email}`}>
+            <Mail size={18} aria-hidden="true" />
+            <span><small>Email</small>{studio.email}</span>
+          </a>
+        </li>
+      </ul>
     </div>
   </section>;
 }
